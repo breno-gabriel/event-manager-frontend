@@ -1,18 +1,29 @@
 import EventCard from '@/components/EventCard';
 import EventTable from '@/components/EventTable';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import type { Event } from '@/types';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LayoutGrid, List, Plus, CalendarClock } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 export default function Events() {
     const { token } = useAuth();
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+    const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
 
     const {
         data: events = [],
@@ -26,6 +37,25 @@ export default function Events() {
             return response.data;
         },
     });
+
+    const { mutate: deleteEvent, isPending: isDeleting } = useMutation({
+        mutationFn: async (eventId: string) => {
+            await api.delete(`/events/${eventId}`);
+        },
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['events'] });
+            toast.success('Evento excluído com sucesso!');
+            setEventToDelete(null);
+        },
+        onError: () => {
+            toast.error('Não foi possível excluir o evento.');
+        },
+    });
+
+    const handleConfirmDelete = () => {
+        if (!eventToDelete) return;
+        deleteEvent(eventToDelete.id);
+    };
 
     return (
         <div className="space-y-6">
@@ -70,15 +100,45 @@ export default function Events() {
                 <>
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {events.map(event => (
-                            <EventCard key={event.id} event={event} />
+                            <EventCard
+                                key={event.id}
+                                event={event}
+                                onEdit={() => navigate(`/eventos/${event.id}/editar`)}
+                                onDelete={() => setEventToDelete(event)}
+                            />
                         ))}
                     </div>
                 </>
             ) : (
                 <>
-                    <EventTable events={events} />
+                    <EventTable
+                        events={events}
+                        onEdit={(event) => navigate(`/eventos/${event.id}/editar`)}
+                        onDelete={(event) => setEventToDelete(event)}
+                    />
                 </>
             )}
+
+            <Dialog open={!!eventToDelete} onOpenChange={open => !open && setEventToDelete(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Confirmar exclusão</DialogTitle>
+                        <DialogDescription>
+                            {eventToDelete
+                                ? `Tem certeza que deseja excluir o evento "${eventToDelete.name}"?`
+                                : 'Tem certeza que deseja excluir este evento?'}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onClick={() => setEventToDelete(null)} disabled={isDeleting}>
+                            Cancelar
+                        </Button>
+                        <Button type="button" variant="destructive" onClick={handleConfirmDelete} disabled={isDeleting}>
+                            {isDeleting ? 'Excluindo...' : 'Excluir'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
 
         </div>
     );
