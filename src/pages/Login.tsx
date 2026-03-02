@@ -5,13 +5,33 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CalendarDays, Loader2 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function Login() {
+    const { login, isAuthenticated } = useAuth();
     const navigate = useNavigate();
-    const [email, setEmail] = useState('admin@eventos.com');
-    const [password, setPassword] = useState('123456');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
     const [error, setError] = useState('');
 
+    const loginMutation = useMutation({
+        mutationFn: ({ email, password }: { email: string; password: string }) =>
+            login(email, password),
+        onSuccess: () => {
+            navigate('/dashboard');
+        },
+        onError: (err) => {
+            setError(err instanceof Error ? err.message : 'Erro ao entrar');
+        },
+    });
+
+    if (isAuthenticated) return <Navigate to="/dashboard" replace />;
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError('');
+        await loginMutation.mutateAsync({ email, password });
+    };
 
     return (
         <div className="flex min-h-screen">
@@ -47,7 +67,7 @@ export default function Login() {
                         </p>
                     </div>
 
-                    <form  className="space-y-5">
+                    <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="space-y-2">
                             <Label htmlFor="email">E-mail</Label>
                             <Input
@@ -78,13 +98,12 @@ export default function Login() {
                             </div>
                         )}
 
-                        <Button type="submit" className="w-full" >
+                        <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
+                            {loginMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                            {loginMutation.isPending ? 'Entrando...' : 'Entrar'}
                         </Button>
                     </form>
 
-                    <p className="text-xs text-muted-foreground text-center">
-                        Credenciais de teste: admin@eventos.com / 123456
-                    </p>
                 </div>
             </div>
         </div>

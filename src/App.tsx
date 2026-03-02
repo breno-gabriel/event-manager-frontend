@@ -1,10 +1,16 @@
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
+import { AuthProvider } from "./contexts/AuthContext";
 
+
+const queryClient = new QueryClient();
 
 const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <AuthProvider>
         <TooltipProvider>
           <Sonner />
           <BrowserRouter>
@@ -14,6 +20,8 @@ const App = () => (
             </Routes>
           </BrowserRouter>
         </TooltipProvider>
+    </AuthProvider>
+  </QueryClientProvider>
 );
 
 export default App;
