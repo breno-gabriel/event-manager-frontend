@@ -7,9 +7,11 @@ import type { Event } from '@/types';
 import { useQuery } from '@tanstack/react-query';
 import { LayoutGrid, List, Plus, CalendarClock } from 'lucide-react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export default function Events() {
     const { token } = useAuth();
+    const navigate = useNavigate();
     const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
 
     const {
@@ -32,7 +34,7 @@ export default function Events() {
                     <h1 className="text-2xl font-bold">Eventos</h1>
                     <p className="text-muted-foreground">Gerencie seus eventos</p>
                 </div>
-                <Button><Plus className="h-4 w-4 mr-2" />Novo Evento</Button>
+                <Button onClick={() => navigate('/eventos/novo')}><Plus className="h-4 w-4 mr-2" />Novo Evento</Button>
             </div>
 
             <div className="space-y-3">

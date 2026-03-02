@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import { AuthProvider } from "./contexts/AuthContext";
 import AppLayout from "./components/AppLayout";
 import Events from "./pages/Events";
+import NewEvent from "./pages/NewEvents";
 
 
 const queryClient = new QueryClient();
@@ -13,8 +14,8 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-        <TooltipProvider>
-          <Sonner />
+      <TooltipProvider>
+        <Sonner />
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<Login />} />
@@ -22,10 +23,11 @@ const App = () => (
             <Route element={<AppLayout />}>
               <Route path="/" element={<Navigate to="/eventos" replace />} />
               <Route path="/eventos" element={<Events />} />
+              <Route path="/eventos/novo" element={<NewEvent />} />
             </Route>
           </Routes>
         </BrowserRouter>
-        </TooltipProvider>
+      </TooltipProvider>
     </AuthProvider>
   </QueryClientProvider>
 );
