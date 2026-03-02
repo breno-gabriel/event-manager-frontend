@@ -11,7 +11,7 @@ export interface Event {
   name: string;
   date: string;
   location: string;
-  status: 'active' | 'closed' | 'canceled';
+  status: 0 | 1;
   description?: string;
 }
 

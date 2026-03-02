@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import type { Event } from '@/types';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { CalendarDays, MapPin, MoreVertical, Pencil, Settings, Trash2 } from 'lucide-react';
+import { CalendarDays, MapPin, Pencil, Settings, Trash2 } from 'lucide-react';
 
 interface EventCardProps {
     event: Event;
@@ -14,25 +14,20 @@ interface EventCardProps {
     onDetails?: (event: Event) => void;
 }
 
-const statusLabel: Record<Event['status'], string> = {
-    active: 'Ativo',
-    closed: 'Encerrado',
-    canceled: 'Cancelado',
-};
+const statusLabel = (status: Event['status']) => status == 0 ? 'Ativo' : 'Encerrado';
 
 export default function EventCard({
     event,
     onEdit,
     onDelete,
-    onMore,
     onRules,
     onDetails,
 }: EventCardProps) {
     return (
         <div className="glass-card rounded-xl p-5 space-y-4">
             <div className="flex items-center justify-between">
-                <Badge variant={event.status === 'active' ? 'default' : 'secondary'} className="text-xs">
-                    {statusLabel[event.status]}
+                <Badge variant={event.status == 0 ? 'default' : 'secondary'} className="text-xs">
+                    {statusLabel(event.status)}
                 </Badge>
                 <div className="flex items-center gap-1">
                     <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onEdit?.(event)}>

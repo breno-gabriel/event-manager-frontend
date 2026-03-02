@@ -80,7 +80,7 @@ export default function NewEvent() {
             name: '',
             date: '',
             location: '',
-            status: 'active',
+            status: 0,
             description: '',
             rules: [],
         },
@@ -203,13 +203,13 @@ export default function NewEvent() {
                         </div>
                         <div className="space-y-1.5 sm:w-64">
                             <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</Label>
-                            <Select value={status} onValueChange={v => setValue('status', v as Event['status'], { shouldDirty: true })}>
+                            <Select value={String(status)} onValueChange={v => setValue('status', v as unknown as Event['status'], { shouldDirty: true })}>
                                 <SelectTrigger>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="active">Ativo</SelectItem>
-                                    <SelectItem value="closed">Encerrado</SelectItem>
+                                    <SelectItem value="0">Ativo</SelectItem>
+                                    <SelectItem value="1">Encerrado</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
