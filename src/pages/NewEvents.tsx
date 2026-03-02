@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import CheckinRulesContent from '@/components/CheckinRulesContent';
+import CheckinRulesCard from '@/components/CheckinRulesCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,7 +19,6 @@ const createEmptyRule = (): RuleForm => ({
     startTime: '08:30',
     endTime: '09:30',
     required: true,
-    tempId: ''
 });
 
 interface NewEventFormData {
@@ -233,13 +232,25 @@ export default function NewEvent() {
                         <Plus className="h-4 w-4" /> Adicionar Regra
                     </Button>
                 </CardHeader>
-                <CheckinRulesContent
-                    rules={rules}
-                    register={register}
-                    errors={errors}
-                    removeRule={remove}
-                    setRuleRequired={setRuleRequired}
-                />
+                <CardContent className="space-y-3">
+                    {rules.length === 0 ? (
+                        <p className="text-sm text-muted-foreground text-center py-6">
+                            Nenhuma regra adicionada. Clique em "Adicionar Regra" para começar.
+                        </p>
+                    ) : (
+                        rules.map((rule, index) => (
+                            <CheckinRulesCard
+                                key={rule.id}
+                                rule={rule}
+                                index={index}
+                                register={register}
+                                errors={errors}
+                                removeRule={remove}
+                                setRuleRequired={setRuleRequired}
+                            />
+                        ))
+                    )}
+                </CardContent>
             </Card>
 
             <div className="flex justify-end gap-3 pb-6">
