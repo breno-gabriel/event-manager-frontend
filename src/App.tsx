@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
 import { AuthProvider } from "./contexts/AuthContext";
 import AppLayout from "./components/AppLayout";
+import Events from "./pages/Events";
 
 
 const queryClient = new QueryClient();
@@ -20,6 +21,7 @@ const App = () => (
 
             <Route element={<AppLayout />}>
               <Route path="/" element={<Navigate to="/eventos" replace />} />
+              <Route path="/eventos" element={<Events />} />
             </Route>
           </Routes>
         </BrowserRouter>
