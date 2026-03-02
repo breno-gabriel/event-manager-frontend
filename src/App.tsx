@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
 import { AuthProvider } from "./contexts/AuthContext";
+import AppLayout from "./components/AppLayout";
 
 
 const queryClient = new QueryClient();
@@ -13,12 +14,15 @@ const App = () => (
     <AuthProvider>
         <TooltipProvider>
           <Sonner />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/login" element={<Login />} />
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            </Routes>
-          </BrowserRouter>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<Navigate to="/eventos" replace />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
         </TooltipProvider>
     </AuthProvider>
   </QueryClientProvider>
