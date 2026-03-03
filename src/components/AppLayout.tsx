@@ -24,7 +24,7 @@ export default function AppLayout() {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-bold">
               E
             </div>
-            <span className="text-lg font-semibold text-sidebar-accent-foreground hidden sm:inline">EventOS</span>
+            <span className="text-lg font-semibold text-sidebar-accent-foreground hidden sm:inline">Event Manager</span>
           </div>
 
           <button className="lg:hidden ml-auto mr-2" onClick={() => setMobileOpen(!mobileOpen)}>
