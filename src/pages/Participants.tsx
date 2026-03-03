@@ -10,6 +10,15 @@ import CreateParticipantForm from '@/components/CreateParticipantForm';
 import EditParticipantForm from '@/components/EditParticipantForm';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Pagination,
+    PaginationContent,
+    PaginationItem,
+    PaginationLink,
+    PaginationNext,
+    PaginationPrevious,
+    PaginationEllipsis,
+} from '@/components/ui/pagination';
 
 function useDebounce<T>(value: T, delay: number): T {
     const [debounced, setDebounced] = useState(value);
@@ -28,20 +37,29 @@ export default function Participants() {
     const [search, setSearch] = useState('');
     const [eventFilter, setEventFilter] = useState('all');
     const [checkinFilter, setCheckinFilter] = useState('all');
+    const [page, setPage] = useState(1);
 
     const debouncedSearch = useDebounce(search, 400);
 
-    const { data: participants = [], isLoading } = useQuery({
-        queryKey: ['participants', debouncedSearch, eventFilter, checkinFilter],
+    // Reset page when filters change
+    useEffect(() => {
+        setPage(1);
+    }, [debouncedSearch, eventFilter, checkinFilter]);
+
+    const { data, isLoading } = useQuery({
+        queryKey: ['participants', debouncedSearch, eventFilter, checkinFilter, page],
         queryFn: async () => {
-            const params: Record<string, string> = {};
+            const params: Record<string, string> = { page: String(page), per_page: '7' };
             if (debouncedSearch) params.name = debouncedSearch;
             if (eventFilter !== 'all') params.event_id = eventFilter;
             if (checkinFilter !== 'all') params.check_in_status = checkinFilter === 'done' ? 'true' : 'false';
-            const response = await api.get<Participant[]>('/participants', { params });
+            const response = await api.get<{ participants: Participant[]; meta: { current_page: number; total_pages: number; total_count: number; per_page: number } }>('/participants', { params });
             return response.data;
         },
     });
+
+    const participants = data?.participants ?? [];
+    const meta = data?.meta;
 
     const { data: events = [] } = useQuery({
         queryKey: ['events'],
@@ -186,6 +204,52 @@ export default function Participants() {
 
             <CreateParticipantForm open={createOpen} onOpenChange={setCreateOpen} events={events} />
             <EditParticipantForm participant={editingParticipant} open={!!editingParticipant} onOpenChange={() => setEditingParticipant(null)} events={events} />
+
+            {/* Pagination */}
+            {meta && meta.total_pages > 1 && (
+                <Pagination>
+                    <PaginationContent>
+                        <PaginationItem>
+                            <PaginationPrevious
+                                onClick={() => setPage(p => Math.max(1, p - 1))}
+                                className={page <= 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                            />
+                        </PaginationItem>
+
+                        {Array.from({ length: meta.total_pages }, (_, i) => i + 1)
+                            .filter(p => p === 1 || p === meta.total_pages || Math.abs(p - page) <= 1)
+                            .reduce<(number | 'ellipsis')[]>((acc, p, idx, arr) => {
+                                if (idx > 0 && p - (arr[idx - 1]) > 1) acc.push('ellipsis');
+                                acc.push(p);
+                                return acc;
+                            }, [])
+                            .map((item, idx) =>
+                                item === 'ellipsis' ? (
+                                    <PaginationItem key={`ellipsis-${idx}`}>
+                                        <PaginationEllipsis />
+                                    </PaginationItem>
+                                ) : (
+                                    <PaginationItem key={item}>
+                                        <PaginationLink
+                                            isActive={item === page}
+                                            onClick={() => setPage(item)}
+                                            className="cursor-pointer"
+                                        >
+                                            {item}
+                                        </PaginationLink>
+                                    </PaginationItem>
+                                )
+                            )}
+
+                        <PaginationItem>
+                            <PaginationNext
+                                onClick={() => setPage(p => Math.min(meta.total_pages, p + 1))}
+                                className={page >= meta.total_pages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                            />
+                        </PaginationItem>
+                    </PaginationContent>
+                </Pagination>
+            )}
         </div>
     );
 }
