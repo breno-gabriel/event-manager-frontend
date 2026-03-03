@@ -12,6 +12,7 @@ import EditEvent from "./pages/EditEvent";
 import CheckinRules from "./pages/CheckInRules";
 import EventDetails from "./pages/EventDetails";
 import Participants from "./pages/Participants";
+import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 
 
@@ -27,7 +28,8 @@ const App = () => (
             <Route path="/login" element={<Login />} />
 
             <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-              <Route path="/" element={<Navigate to="/eventos" replace />} />
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/eventos" element={<Events />} />
               <Route path="/eventos/novo" element={<NewEvent />} />
               <Route path="/eventos/:id" element={<EventDetails />} />
