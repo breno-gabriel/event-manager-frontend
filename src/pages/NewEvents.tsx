@@ -151,7 +151,7 @@ export default function NewEvent() {
         <form className="space-y-6 max-w-4xl mx-auto" onSubmit={handleSubmit(onValidSubmit, onInvalidSubmit)}>
 
             <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" onClick={() => navigate('/eventos')}>
+                <Button variant="ghost" size="icon" type="button" onClick={() => navigate('/eventos')}>
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
                 <div>
@@ -223,7 +223,7 @@ export default function NewEvent() {
                         <CheckCircle className="h-5 w-5" />
                         Regras de Check-in
                     </CardTitle>
-                    <Button size="sm" onClick={addRule} className="gap-1.5">
+                    <Button type="button" size="sm" onClick={addRule} className="gap-1.5">
                         <Plus className="h-4 w-4" /> Adicionar Regra
                     </Button>
                 </CardHeader>
