@@ -1,10 +1,11 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { CalendarDays,  LogOut, Menu, X } from 'lucide-react';
+import { CalendarDays, LogOut, Menu, Users, X } from 'lucide-react';
 import { useState } from 'react';
 
 const navItems = [
-  { to: '/eventos', label: 'Eventos', icon: CalendarDays }
+  { to: '/eventos', label: 'Eventos', icon: CalendarDays },
+  { to: '/participantes', label: "Participantes", icon: Users }
 ];
 
 export default function AppLayout() {
@@ -36,10 +37,9 @@ export default function AppLayout() {
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-sidebar-accent text-sidebar-primary'
-                      : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
+                  `flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${isActive
+                    ? 'bg-sidebar-accent text-sidebar-primary'
+                    : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
                   }`
                 }
               >
@@ -70,10 +70,9 @@ export default function AppLayout() {
                 to={to}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium w-full justify-center transition-colors ${
-                    isActive
-                      ? 'bg-sidebar-accent text-sidebar-primary'
-                      : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
+                  `flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium w-full justify-center transition-colors ${isActive
+                    ? 'bg-sidebar-accent text-sidebar-primary'
+                    : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
                   }`
                 }
               >

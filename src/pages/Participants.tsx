@@ -1,24 +1,44 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Pencil, Trash2, CheckCircle, Users } from 'lucide-react';
+import { Plus, Pencil, Trash2, CheckCircle, Users, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Event, Participant } from '@/types';
 import CreateParticipantForm from '@/components/CreateParticipantForm';
 import EditParticipantForm from '@/components/EditParticipantForm';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+function useDebounce<T>(value: T, delay: number): T {
+    const [debounced, setDebounced] = useState(value);
+    useEffect(() => {
+        const timer = setTimeout(() => setDebounced(value), delay);
+        return () => clearTimeout(timer);
+    }, [value, delay]);
+    return debounced;
+}
 
 export default function Participants() {
     const queryClient = useQueryClient();
 
     const [createOpen, setCreateOpen] = useState(false);
     const [editingParticipant, setEditingParticipant] = useState<Participant | null>(null);
+    const [search, setSearch] = useState('');
+    const [eventFilter, setEventFilter] = useState('all');
+    const [checkinFilter, setCheckinFilter] = useState('all');
+
+    const debouncedSearch = useDebounce(search, 400);
 
     const { data: participants = [], isLoading } = useQuery({
-        queryKey: ['participants'],
+        queryKey: ['participants', debouncedSearch, eventFilter, checkinFilter],
         queryFn: async () => {
-            const response = await api.get<Participant[]>('/participants');
+            const params: Record<string, string> = {};
+            if (debouncedSearch) params.name = debouncedSearch;
+            if (eventFilter !== 'all') params.event_id = eventFilter;
+            if (checkinFilter !== 'all') params.check_in_status = checkinFilter === 'done' ? 'true' : 'false';
+            const response = await api.get<Participant[]>('/participants', { params });
             return response.data;
         },
     });
@@ -72,6 +92,39 @@ export default function Participants() {
                 <Button onClick={() => setCreateOpen(true)}>
                     <Plus className="h-4 w-4 mr-2" /> Novo Participante
                 </Button>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                        className="pl-9"
+                        placeholder="Buscar por nome..."
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                    />
+                </div>
+                <Select value={eventFilter} onValueChange={setEventFilter}>
+                    <SelectTrigger className="w-full sm:w-48">
+                        <SelectValue placeholder="Evento" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todos os eventos</SelectItem>
+                        {events.map(ev => (
+                            <SelectItem key={ev.id} value={String(ev.id)}>{ev.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <Select value={checkinFilter} onValueChange={setCheckinFilter}>
+                    <SelectTrigger className="w-full sm:w-40">
+                        <SelectValue placeholder="Check-in" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todos</SelectItem>
+                        <SelectItem value="done">Check-in feito</SelectItem>
+                        <SelectItem value="pending">Pendente</SelectItem>
+                    </SelectContent>
+                </Select>
             </div>
 
             {/* Table */}
