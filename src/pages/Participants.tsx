@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import PaginationNav from '@/components/PaginationNav';
 
 function useDebounce<T>(value: T, delay: number): T {
@@ -164,63 +165,60 @@ export default function Participants() {
                 </Select>
             </div>
 
-            {/* Table */}
             {participants.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
                     <p className="text-sm">Nenhum participante encontrado.</p>
                 </div>
             ) : (
                 <div className="glass-card rounded-xl overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b border-border bg-muted/30">
-                                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Nome</th>
-                                    <th className="px-4 py-3 text-left font-medium text-muted-foreground hidden sm:table-cell">E-mail</th>
-                                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Evento</th>
-                                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Check-in</th>
-                                    <th className="px-4 py-3 text-right font-medium text-muted-foreground">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {participants.map(p => (
-                                    <tr key={p.id} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
-                                        <td className="px-4 py-3 font-medium">{p.name}</td>
-                                        <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{p.email}</td>
-                                        <td className="px-4 py-3 text-muted-foreground text-xs">{p.event.name}</td>
-                                        <td className="px-4 py-3">
-                                            <Badge variant={p.check_in_status ? 'default' : 'secondary'} className="text-xs">
-                                                {p.check_in_status ? 'Feito' : 'Pendente'}
-                                            </Badge>
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            <div className="flex justify-end gap-1">
-                                                {!p.check_in_status && (
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => checkInParticipant(p.id)}
-                                                        title="Fazer Check-in"
-                                                    >
-                                                        <CheckCircle className="h-3.5 w-3.5" />
-                                                    </Button>
-                                                )}
-                                                <Button variant="ghost" size="sm" onClick={() => setEditingParticipant(p)} title="Editar">
-                                                    <Pencil className="h-3.5 w-3.5" />
+                    <Table>
+                        <TableHeader>
+                            <TableRow className="bg-muted/30">
+                                <TableHead>Nome</TableHead>
+                                <TableHead className="hidden sm:table-cell">E-mail</TableHead>
+                                <TableHead>Evento</TableHead>
+                                <TableHead>Check-in</TableHead>
+                                <TableHead className="text-right">Ações</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {participants.map(p => (
+                                <TableRow key={p.id}>
+                                    <TableCell className="font-medium">{p.name}</TableCell>
+                                    <TableCell className="text-muted-foreground hidden sm:table-cell">{p.email}</TableCell>
+                                    <TableCell className="text-muted-foreground text-xs">{p.event.name}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={p.check_in_status ? 'default' : 'secondary'} className="text-xs">
+                                            {p.check_in_status ? 'Feito' : 'Pendente'}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <div className="flex justify-end gap-1">
+                                            {!p.check_in_status && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => checkInParticipant(p.id)}
+                                                    title="Fazer Check-in"
+                                                >
+                                                    <CheckCircle className="h-3.5 w-3.5" />
                                                 </Button>
-                                                <Button variant="ghost" size="sm" onClick={() => openTransfer(p)} title="Transferir">
-                                                    <ArrowRightLeft className="h-3.5 w-3.5" />
-                                                </Button>
-                                                <Button variant="ghost" size="sm" onClick={() => deleteParticipant(p.id)} title="Remover" className="text-destructive hover:text-destructive">
-                                                    <Trash2 className="h-3.5 w-3.5" />
-                                                </Button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                            )}
+                                            <Button variant="ghost" size="sm" onClick={() => setEditingParticipant(p)} title="Editar">
+                                                <Pencil className="h-3.5 w-3.5" />
+                                            </Button>
+                                            <Button variant="ghost" size="sm" onClick={() => openTransfer(p)} title="Transferir">
+                                                <ArrowRightLeft className="h-3.5 w-3.5" />
+                                            </Button>
+                                            <Button variant="ghost" size="sm" onClick={() => deleteParticipant(p.id)} title="Remover" className="text-destructive hover:text-destructive">
+                                                <Trash2 className="h-3.5 w-3.5" />
+                                            </Button>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
                 </div>
             )}
 
