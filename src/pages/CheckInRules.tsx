@@ -9,8 +9,8 @@ import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type CheckinRule, type EventWithRules } from '@/types';
-import CreateRuleForm from '@/components/CreateRuleForms';
-import EditRuleForm from '@/components/EditRuleForms';
+import CreateRuleForm from '@/components/forms/checkin-rules/CreateRuleForms';
+import EditRuleForm from '@/components/forms/checkin-rules/EditRuleForms';
 
 export default function CheckinRules() {
 

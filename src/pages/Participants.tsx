@@ -6,8 +6,8 @@ import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Event, Participant } from '@/types';
-import CreateParticipantForm from '@/components/CreateParticipantForm';
-import EditParticipantForm from '@/components/EditParticipantForm';
+import CreateParticipantForm from '@/components/forms/participants/CreateParticipantForm';
+import EditParticipantForm from '@/components/forms/participants/EditParticipantForm';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -235,7 +235,6 @@ export default function Participants() {
             <CreateParticipantForm open={createOpen} onOpenChange={setCreateOpen} events={events} />
             <EditParticipantForm participant={editingParticipant} open={!!editingParticipant} onOpenChange={() => setEditingParticipant(null)} events={events} />
 
-            {/* Transfer Dialog */}
             <Dialog open={!!transferParticipant} onOpenChange={() => { setTransferParticipant(null); setTransferEventId(''); }}>
                 <DialogContent>
                     <DialogHeader>
