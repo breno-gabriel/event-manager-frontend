@@ -306,6 +306,7 @@ export default function EditEvent() {
                                 rule={rule}
                                 index={index}
                                 register={register}
+                                control={control}
                                 errors={errors}
                                 removeRule={remove}
                                 setRuleRequired={setRuleRequired}

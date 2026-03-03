@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import { AxiosError } from 'axios';
 import { api } from '@/lib/api';
 import type { Event, RuleForm } from '@/types';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
 
 const createEmptyRule = (): RuleForm => ({
     name: '',
@@ -72,7 +72,6 @@ export default function NewEvent() {
         register,
         control,
         setValue,
-        watch,
         handleSubmit,
         formState: { errors },
     } = useForm<NewEventFormData>({
@@ -86,7 +85,7 @@ export default function NewEvent() {
         },
     });
 
-    const { fields: rules, append, remove } = useFieldArray({
+    const { fields: rules, append, remove: removeRule } = useFieldArray({
         control,
         name: 'rules',
     });
@@ -96,8 +95,6 @@ export default function NewEvent() {
     const setRuleRequired = (index: number, value: boolean) => {
         setValue(`rules.${index}.required`, value, { shouldDirty: true, shouldValidate: true });
     };
-
-    const status = watch('status');
 
     const { mutate: createEvent, isPending } = useMutation({
         mutationFn: async (formData: NewEventFormData) => {
@@ -203,15 +200,21 @@ export default function NewEvent() {
                         </div>
                         <div className="space-y-1.5 sm:w-64">
                             <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</Label>
-                            <Select value={String(status)} onValueChange={v => setValue('status', v as unknown as Event['status'], { shouldDirty: true })}>
-                                <SelectTrigger>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="0">Ativo</SelectItem>
-                                    <SelectItem value="1">Encerrado</SelectItem>
-                                </SelectContent>
-                            </Select>
+                            <Controller
+                                control={control}
+                                name="status"
+                                render={({ field }) => (
+                                    <Select value={String(field.value)} onValueChange={v => field.onChange(Number(v))}>
+                                        <SelectTrigger>
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="0">Ativo</SelectItem>
+                                            <SelectItem value="1">Encerrado</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                )}
+                            />
                         </div>
                     </div>
 
@@ -244,8 +247,9 @@ export default function NewEvent() {
                                 rule={rule}
                                 index={index}
                                 register={register}
+                                control={control}
                                 errors={errors}
-                                removeRule={remove}
+                                removeRule={removeRule}
                                 setRuleRequired={setRuleRequired}
                             />
                         ))

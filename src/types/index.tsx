@@ -1,4 +1,4 @@
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import type { Control, FieldErrors, UseFormRegister } from "react-hook-form";
 
 export interface User {
   id: string;
@@ -76,6 +76,7 @@ export interface CheckinRulesCardProps {
   rule: RuleFormItem;
   index: number;
   register: UseFormRegister<any>;
+  control: Control<any>;
   errors: FieldErrors<any>;
   removeRule: (index: number) => void;
   setRuleRequired: (index: number, value: boolean) => void;

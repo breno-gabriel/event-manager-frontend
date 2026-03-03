@@ -4,11 +4,13 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import type { CheckinRulesCardProps } from '@/types';
 import { Trash2 } from 'lucide-react';
+import { useWatch } from 'react-hook-form';
 
 export default function CheckinRulesCard({
-    rule,
+    rule: _rule,
     index,
     register,
+    control,
     errors,
     removeRule,
     setRuleRequired,
@@ -20,6 +22,8 @@ export default function CheckinRulesCard({
             endTime?: { message?: string };
         }
     > | undefined;
+
+    const required = useWatch({ control, name: `rules.${index}.required` });
 
     return (
         <div className="rounded-lg border bg-muted/30 p-4">
@@ -51,8 +55,8 @@ export default function CheckinRulesCard({
                 <div className="space-y-1.5">
                     <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Obrigatoriedade</Label>
                     <div className="flex items-center gap-2 h-10">
-                        <Switch checked={rule.required} onCheckedChange={v => setRuleRequired(index, v)} />
-                        <span className="text-sm">{rule.required ? 'Obrigatório' : 'Opcional'}</span>
+                        <Switch checked={required} onCheckedChange={v => setRuleRequired(index, v)} />
+                        <span className="text-sm">{required ? 'Obrigatório' : 'Opcional'}</span>
                     </div>
                 </div>
                 <div className="flex items-end">
