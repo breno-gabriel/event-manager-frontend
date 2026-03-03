@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { CalendarDays } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import LoginForm from '@/components/LoginForm';
+import LoginForm from '@/components/forms/auth/LoginForm';
 
 export default function Login() {
     const { isAuthenticated } = useAuth();
