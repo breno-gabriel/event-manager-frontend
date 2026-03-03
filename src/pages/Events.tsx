@@ -104,6 +104,7 @@ export default function Events() {
                                 key={event.id}
                                 event={event}
                                 onEdit={() => navigate(`/eventos/${event.id}/editar`)}
+                                onRules={() => navigate(`/eventos/${event.id}/regras`)}
                                 onDelete={() => setEventToDelete(event)}
                             />
                         ))}
@@ -113,6 +114,7 @@ export default function Events() {
                 <>
                     <EventTable
                         events={events}
+                        onRules={(event) => navigate(`/eventos/${event.id}/regras`)}
                         onEdit={(event) => navigate(`/eventos/${event.id}/editar`)}
                         onDelete={(event) => setEventToDelete(event)}
                     />

@@ -8,6 +8,7 @@ import AppLayout from "./components/AppLayout";
 import Events from "./pages/Events";
 import NewEvent from "./pages/NewEvents";
 import EditEvent from "./pages/EditEvent";
+import CheckinRules from "./pages/CheckInRules";
 
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
               <Route path="/eventos" element={<Events />} />
               <Route path="/eventos/novo" element={<NewEvent />} />
               <Route path="/eventos/:id/editar" element={<EditEvent />} />
+              <Route path="/eventos/:id/regras" element={<CheckinRules />} />
             </Route>
           </Routes>
         </BrowserRouter>
