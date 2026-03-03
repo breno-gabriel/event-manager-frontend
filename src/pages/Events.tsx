@@ -11,6 +11,15 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import {
+    Pagination,
+    PaginationContent,
+    PaginationEllipsis,
+    PaginationItem,
+    PaginationLink,
+    PaginationNext,
+    PaginationPrevious,
+} from '@/components/ui/pagination';
+import {
     Select,
     SelectContent,
     SelectItem,
@@ -22,7 +31,7 @@ import { api } from '@/lib/api';
 import type { Event } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LayoutGrid, List, Plus, CalendarClock, Search, X, SlidersHorizontal } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -39,13 +48,11 @@ export default function Events() {
     const [dateFrom, setDateFrom] = useState('');
     const [dateTo, setDateTo] = useState('');
     const [showFilters, setShowFilters] = useState(false);
+    const [page, setPage] = useState(1);
+    const perPage = 9;
 
-    const {
-        data: events = [],
-        isLoading,
-        isError,
-    } = useQuery({
-        queryKey: ['events', token, search, statusFilter, locationFilter, dateFrom, dateTo],
+    const { data, isLoading, isError } = useQuery({
+        queryKey: ['events', token, search, statusFilter, locationFilter, dateFrom, dateTo, page],
         queryFn: async () => {
             const params: Record<string, string> = {};
             if (search) params.name = search;
@@ -53,11 +60,23 @@ export default function Events() {
             if (locationFilter) params.location = locationFilter;
             if (dateFrom) params.date_from = dateFrom;
             if (dateTo) params.date_to = dateTo;
+            params.page = String(page);
+            params.per_page = String(perPage);
 
-            const response = await api.get<Event[]>('/events', { params });
-            return response.data;
+            const response = await api.get<{ events: Event[]; meta: { current_page: number; total_pages: number; total_count: number; per_page: number } }>('/events', { params });
+            return {
+                events: response.data.events,
+                totalPages: response.data.meta.total_pages,
+            };
         },
     });
+
+    const events = data?.events ?? [];
+    const totalPages = data?.totalPages ?? 1;
+
+    useEffect(() => {
+        setPage(1);
+    }, [search, statusFilter, locationFilter, dateFrom, dateTo]);
 
     const hasActiveFilters = search || statusFilter !== 'all' || locationFilter || dateFrom || dateTo;
 
@@ -69,17 +88,21 @@ export default function Events() {
         setDateTo('');
     };
 
-    const filteredEvents = useMemo(() => {
-        return events.filter(event => {
-            const matchesSearch = !search || event.name.toLowerCase().includes(search.toLowerCase());
-            const matchesStatus = statusFilter === 'all' || event.status === Number(statusFilter);
-            const matchesLocation = !locationFilter || event.location.toLowerCase().includes(locationFilter.toLowerCase());
-            const eventDate = new Date(event.date);
-            const matchesFrom = !dateFrom || eventDate >= new Date(dateFrom);
-            const matchesTo = !dateTo || eventDate <= new Date(dateTo + 'T23:59:59');
-            return matchesSearch && matchesStatus && matchesLocation && matchesFrom && matchesTo;
-        });
-    }, [events, search, statusFilter, locationFilter, dateFrom, dateTo]);
+    const getPageNumbers = () => {
+        const pages: (number | 'ellipsis')[] = [];
+        if (totalPages <= 7) {
+            for (let i = 1; i <= totalPages; i++) pages.push(i);
+        } else {
+            pages.push(1);
+            if (page > 3) pages.push('ellipsis');
+            const start = Math.max(2, page - 1);
+            const end = Math.min(totalPages - 1, page + 1);
+            for (let i = start; i <= end; i++) pages.push(i);
+            if (page < totalPages - 2) pages.push('ellipsis');
+            pages.push(totalPages);
+        }
+        return pages;
+    };
 
     const { mutate: deleteEvent, isPending: isDeleting } = useMutation({
         mutationFn: async (eventId: string) => {
@@ -136,7 +159,7 @@ export default function Events() {
                         )}
                     </Button>
                     <div className="flex gap-1 border rounded-md p-0.5">
-                    <Button variant={viewMode === 'cards' ? 'default' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => setViewMode('cards')}>
+                        <Button variant={viewMode === 'cards' ? 'default' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => setViewMode('cards')}>
                             <LayoutGrid className="h-4 w-4" />
                         </Button>
                         <Button variant={viewMode === 'table' ? 'default' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => setViewMode('table')}>
@@ -199,40 +222,69 @@ export default function Events() {
                 <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
                     <CalendarClock className="h-28 w-28" />
                     <p className="mt-3 text-2xl">Nenhum evento encontrado.</p>
-                </div>
-            ) : filteredEvents.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                    <Search className="h-16 w-16" />
-                    <p className="mt-3 text-lg">Nenhum evento corresponde aos filtros aplicados.</p>
-                    <Button variant="outline" className="mt-4 gap-1.5" onClick={clearFilters}>
-                        <X className="h-3.5 w-3.5" /> Limpar filtros
-                    </Button>
+                    {hasActiveFilters && (
+                        <Button variant="outline" className="mt-4 gap-1.5" onClick={clearFilters}>
+                            <X className="h-3.5 w-3.5" /> Limpar filtros
+                        </Button>
+                    )}
                 </div>
             ) : viewMode === 'cards' ? (
-                <>
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {filteredEvents.map(event => (
-                            <EventCard
-                                key={event.id}
-                                event={event}
-                                onEdit={() => navigate(`/eventos/${event.id}/editar`)}
-                                onRules={() => navigate(`/eventos/${event.id}/regras`)}
-                                onDetails={() => navigate(`/eventos/${event.id}`)}
-                                onDelete={() => setEventToDelete(event)}
-                            />
-                        ))}
-                    </div>
-                </>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {events.map(event => (
+                        <EventCard
+                            key={event.id}
+                            event={event}
+                            onEdit={() => navigate(`/eventos/${event.id}/editar`)}
+                            onRules={() => navigate(`/eventos/${event.id}/regras`)}
+                            onDetails={() => navigate(`/eventos/${event.id}`)}
+                            onDelete={() => setEventToDelete(event)}
+                        />
+                    ))}
+                </div>
             ) : (
-                <>
-                    <EventTable
-                        events={filteredEvents}
-                        onRules={(event) => navigate(`/eventos/${event.id}/regras`)}
-                        onEdit={(event) => navigate(`/eventos/${event.id}/editar`)}
-                        onDetails={(event) => navigate(`/eventos/${event.id}`)}
-                        onDelete={(event) => setEventToDelete(event)}
-                    />
-                </>
+                <EventTable
+                    events={events}
+                    onRules={(event) => navigate(`/eventos/${event.id}/regras`)}
+                    onEdit={(event) => navigate(`/eventos/${event.id}/editar`)}
+                    onDetails={(event) => navigate(`/eventos/${event.id}`)}
+                    onDelete={(event) => setEventToDelete(event)}
+                />
+            )}
+
+            {totalPages > 1 && (
+                <Pagination>
+                    <PaginationContent>
+                        <PaginationItem>
+                            <PaginationPrevious
+                                onClick={() => setPage(p => Math.max(1, p - 1))}
+                                className={page <= 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                            />
+                        </PaginationItem>
+                        {getPageNumbers().map((p, i) =>
+                            p === 'ellipsis' ? (
+                                <PaginationItem key={`ellipsis-${i}`}>
+                                    <PaginationEllipsis />
+                                </PaginationItem>
+                            ) : (
+                                <PaginationItem key={p}>
+                                    <PaginationLink
+                                        isActive={p === page}
+                                        onClick={() => setPage(p)}
+                                        className="cursor-pointer"
+                                    >
+                                        {p}
+                                    </PaginationLink>
+                                </PaginationItem>
+                            )
+                        )}
+                        <PaginationItem>
+                            <PaginationNext
+                                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                                className={page >= totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                            />
+                        </PaginationItem>
+                    </PaginationContent>
+                </Pagination>
             )}
 
             <Dialog open={!!eventToDelete} onOpenChange={open => !open && setEventToDelete(null)}>
