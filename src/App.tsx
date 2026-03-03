@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
 import { AuthProvider } from "./contexts/AuthContext";
 import AppLayout from "./components/AppLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Events from "./pages/Events";
 import NewEvent from "./pages/NewEvents";
 import EditEvent from "./pages/EditEvent";
@@ -24,7 +25,7 @@ const App = () => (
           <Routes>
             <Route path="/login" element={<Login />} />
 
-            <Route element={<AppLayout />}>
+            <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
               <Route path="/" element={<Navigate to="/eventos" replace />} />
               <Route path="/eventos" element={<Events />} />
               <Route path="/eventos/novo" element={<NewEvent />} />
