@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, ArrowLeft, FileText, CheckCircle, CalendarClock } from 'lucide-react';
+import { Plus, FileText, CheckCircle, CalendarClock } from 'lucide-react';
+import BackButton from '@/components/BackButton';
 import { toast } from 'sonner';
 import { AxiosError } from 'axios';
 import { api } from '@/lib/api';
@@ -224,9 +225,7 @@ export default function EditEvent() {
     return (
         <form className="space-y-6 max-w-4xl mx-auto" onSubmit={handleSubmit(onValidSubmit, onInvalidSubmit)}>
             <div className="flex items-center gap-3">
-                <Button type="button" variant="ghost" size="icon" onClick={() => navigate('/eventos')}>
-                    <ArrowLeft className="h-5 w-5" />
-                </Button>
+                <BackButton to="/eventos" />
                 <div>
                     <h1 className="text-2xl font-bold">Atualizar Evento</h1>
                     <p className="text-muted-foreground text-sm">Edite os dados do evento e ajuste as regras de check-in</p>

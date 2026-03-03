@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, AlertTriangle, ShieldCheck, ArrowLeft, CalendarClock, Info } from 'lucide-react';
+import { Plus, Pencil, Trash2, AlertTriangle, ShieldCheck, CalendarClock, Info } from 'lucide-react';
+import BackButton from '@/components/BackButton';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,7 +16,6 @@ import EditRuleForm from '@/components/forms/checkin-rules/EditRuleForms';
 export default function CheckinRules() {
 
     const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
 
     const queryClient = useQueryClient();
 
@@ -140,9 +140,7 @@ export default function CheckinRules() {
         <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                    <Button variant="ghost" size="icon" onClick={() => navigate('/eventos')}>
-                        <ArrowLeft className="h-4 w-4" />
-                    </Button>
+                    <BackButton to="/eventos" />
                     <div>
                         <h1 className="text-2xl font-bold">Regras de Check-in</h1>
                         <p className="text-muted-foreground">{eventData?.name}</p>

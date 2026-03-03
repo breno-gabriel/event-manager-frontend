@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, CalendarDays, MapPin, FileText, Settings, Users, CheckCircle, Clock, ShieldCheck, CalendarClock } from 'lucide-react';
+import { CalendarDays, MapPin, FileText, Settings, Users, CheckCircle, Clock, ShieldCheck, CalendarClock } from 'lucide-react';
+import BackButton from '@/components/BackButton';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -55,9 +56,7 @@ export default function EventDetails() {
         <div className="space-y-6">
 
             <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" onClick={() => navigate('/eventos')}>
-                    <ArrowLeft className="h-4 w-4" />
-                </Button>
+                <BackButton to="/eventos" />
                 <div className="flex-1">
                     <div className="flex items-center gap-3">
                         <h1 className="text-2xl font-bold">{event.name}</h1>
