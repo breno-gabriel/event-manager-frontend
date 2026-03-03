@@ -117,3 +117,9 @@ export default interface ParticipantFormData {
     email: string;
     event_id: string;
 }
+
+export interface PaginationNavProps {
+    page: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
+}

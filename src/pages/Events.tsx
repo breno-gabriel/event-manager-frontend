@@ -11,21 +11,13 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import {
-    Pagination,
-    PaginationContent,
-    PaginationEllipsis,
-    PaginationItem,
-    PaginationLink,
-    PaginationNext,
-    PaginationPrevious,
-} from '@/components/ui/pagination';
-import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import PaginationNav from '@/components/PaginationNav';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import type { Event } from '@/types';
@@ -86,22 +78,6 @@ export default function Events() {
         setLocationFilter('');
         setDateFrom('');
         setDateTo('');
-    };
-
-    const getPageNumbers = () => {
-        const pages: (number | 'ellipsis')[] = [];
-        if (totalPages <= 7) {
-            for (let i = 1; i <= totalPages; i++) pages.push(i);
-        } else {
-            pages.push(1);
-            if (page > 3) pages.push('ellipsis');
-            const start = Math.max(2, page - 1);
-            const end = Math.min(totalPages - 1, page + 1);
-            for (let i = start; i <= end; i++) pages.push(i);
-            if (page < totalPages - 2) pages.push('ellipsis');
-            pages.push(totalPages);
-        }
-        return pages;
     };
 
     const { mutate: deleteEvent, isPending: isDeleting } = useMutation({
@@ -251,41 +227,7 @@ export default function Events() {
                 />
             )}
 
-            {totalPages > 1 && (
-                <Pagination>
-                    <PaginationContent>
-                        <PaginationItem>
-                            <PaginationPrevious
-                                onClick={() => setPage(p => Math.max(1, p - 1))}
-                                className={page <= 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                            />
-                        </PaginationItem>
-                        {getPageNumbers().map((p, i) =>
-                            p === 'ellipsis' ? (
-                                <PaginationItem key={`ellipsis-${i}`}>
-                                    <PaginationEllipsis />
-                                </PaginationItem>
-                            ) : (
-                                <PaginationItem key={p}>
-                                    <PaginationLink
-                                        isActive={p === page}
-                                        onClick={() => setPage(p)}
-                                        className="cursor-pointer"
-                                    >
-                                        {p}
-                                    </PaginationLink>
-                                </PaginationItem>
-                            )
-                        )}
-                        <PaginationItem>
-                            <PaginationNext
-                                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                                className={page >= totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                            />
-                        </PaginationItem>
-                    </PaginationContent>
-                </Pagination>
-            )}
+            <PaginationNav page={page} totalPages={totalPages} onPageChange={setPage} />
 
             <Dialog open={!!eventToDelete} onOpenChange={open => !open && setEventToDelete(null)}>
                 <DialogContent>

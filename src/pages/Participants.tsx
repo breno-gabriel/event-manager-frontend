@@ -12,15 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import {
-    Pagination,
-    PaginationContent,
-    PaginationItem,
-    PaginationLink,
-    PaginationNext,
-    PaginationPrevious,
-    PaginationEllipsis,
-} from '@/components/ui/pagination';
+import PaginationNav from '@/components/PaginationNav';
 
 function useDebounce<T>(value: T, delay: number): T {
     const [debounced, setDebounced] = useState(value);
@@ -264,51 +256,7 @@ export default function Participants() {
                 </DialogContent>
             </Dialog>
 
-            {/* Pagination */}
-            {meta && meta.total_pages > 1 && (
-                <Pagination>
-                    <PaginationContent>
-                        <PaginationItem>
-                            <PaginationPrevious
-                                onClick={() => setPage(p => Math.max(1, p - 1))}
-                                className={page <= 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                            />
-                        </PaginationItem>
-
-                        {Array.from({ length: meta.total_pages }, (_, i) => i + 1)
-                            .filter(p => p === 1 || p === meta.total_pages || Math.abs(p - page) <= 1)
-                            .reduce<(number | 'ellipsis')[]>((acc, p, idx, arr) => {
-                                if (idx > 0 && p - (arr[idx - 1]) > 1) acc.push('ellipsis');
-                                acc.push(p);
-                                return acc;
-                            }, [])
-                            .map((item, idx) =>
-                                item === 'ellipsis' ? (
-                                    <PaginationItem key={`ellipsis-${idx}`}>
-                                        <PaginationEllipsis />
-                                    </PaginationItem>
-                                ) : (
-                                    <PaginationItem key={item}>
-                                        <PaginationLink
-                                            isActive={item === page}
-                                            onClick={() => setPage(item)}
-                                            className="cursor-pointer"
-                                        >
-                                            {item}
-                                        </PaginationLink>
-                                    </PaginationItem>
-                                )
-                            )}
-
-                        <PaginationItem>
-                            <PaginationNext
-                                onClick={() => setPage(p => Math.min(meta.total_pages, p + 1))}
-                                className={page >= meta.total_pages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                            />
-                        </PaginationItem>
-                    </PaginationContent>
-                </Pagination>
-            )}
+            <PaginationNav page={page} totalPages={meta?.total_pages ?? 1} onPageChange={setPage} />
         </div>
     );
 }
