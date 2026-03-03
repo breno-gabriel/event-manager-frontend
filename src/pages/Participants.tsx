@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Pencil, Trash2, CheckCircle, Users, Search } from 'lucide-react';
+import { Plus, Pencil, Trash2, CheckCircle, Users, Search, ArrowRightLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -9,7 +9,9 @@ import type { Event, Participant } from '@/types';
 import CreateParticipantForm from '@/components/CreateParticipantForm';
 import EditParticipantForm from '@/components/EditParticipantForm';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
     Pagination,
     PaginationContent,
@@ -34,6 +36,8 @@ export default function Participants() {
 
     const [createOpen, setCreateOpen] = useState(false);
     const [editingParticipant, setEditingParticipant] = useState<Participant | null>(null);
+    const [transferParticipant, setTransferParticipant] = useState<Participant | null>(null);
+    const [transferEventId, setTransferEventId] = useState('');
     const [search, setSearch] = useState('');
     const [eventFilter, setEventFilter] = useState('all');
     const [checkinFilter, setCheckinFilter] = useState('all');
@@ -90,6 +94,29 @@ export default function Participants() {
         },
         onError: () => toast.error('Não foi possível remover o participante.'),
     });
+
+    const { mutate: transferToEvent } = useMutation({
+        mutationFn: async ({ id, event_id }: { id: number; event_id: number }) => {
+            await api.put(`/participants/${id}`, { participant: { event_id } });
+        },
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['participants'] });
+            toast.success('Participante transferido!');
+            setTransferParticipant(null);
+            setTransferEventId('');
+        },
+        onError: () => toast.error('Não foi possível transferir o participante.'),
+    });
+
+    const openTransfer = (p: Participant) => {
+        setTransferParticipant(p);
+        setTransferEventId('');
+    };
+
+    const handleTransfer = () => {
+        if (!transferParticipant || !transferEventId) return;
+        transferToEvent({ id: transferParticipant.id, event_id: Number(transferEventId) });
+    };
 
     if (isLoading) {
         return (
@@ -189,6 +216,9 @@ export default function Participants() {
                                                 <Button variant="ghost" size="sm" onClick={() => setEditingParticipant(p)} title="Editar">
                                                     <Pencil className="h-3.5 w-3.5" />
                                                 </Button>
+                                                <Button variant="ghost" size="sm" onClick={() => openTransfer(p)} title="Transferir">
+                                                    <ArrowRightLeft className="h-3.5 w-3.5" />
+                                                </Button>
                                                 <Button variant="ghost" size="sm" onClick={() => deleteParticipant(p.id)} title="Remover" className="text-destructive hover:text-destructive">
                                                     <Trash2 className="h-3.5 w-3.5" />
                                                 </Button>
@@ -204,6 +234,36 @@ export default function Participants() {
 
             <CreateParticipantForm open={createOpen} onOpenChange={setCreateOpen} events={events} />
             <EditParticipantForm participant={editingParticipant} open={!!editingParticipant} onOpenChange={() => setEditingParticipant(null)} events={events} />
+
+            {/* Transfer Dialog */}
+            <Dialog open={!!transferParticipant} onOpenChange={() => { setTransferParticipant(null); setTransferEventId(''); }}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Transferir Participante</DialogTitle>
+                    </DialogHeader>
+                    {transferParticipant && (
+                        <div className="space-y-4">
+                            <p className="text-sm text-muted-foreground">
+                                Transferir <span className="font-medium text-foreground">{transferParticipant.name}</span> do evento <span className="font-medium text-foreground">{transferParticipant.event.name}</span> para:
+                            </p>
+                            <div className="space-y-2">
+                                <Label>Novo Evento *</Label>
+                                <Select value={transferEventId} onValueChange={setTransferEventId}>
+                                    <SelectTrigger><SelectValue placeholder="Selecione o evento destino..." /></SelectTrigger>
+                                    <SelectContent>
+                                        {events.filter(ev => String(ev.id) !== String(transferParticipant.event_id)).map(ev => (
+                                            <SelectItem key={ev.id} value={String(ev.id)}>{ev.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <Button onClick={handleTransfer} className="w-full" disabled={!transferEventId}>
+                                Transferir
+                            </Button>
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
 
             {/* Pagination */}
             {meta && meta.total_pages > 1 && (
