@@ -24,6 +24,16 @@ export interface CheckinRule {
   is_active: boolean;
 }
 
+export interface Participant {
+  id: number;
+  name: string;
+  email: string;
+  check_in_status: boolean;
+  event_id: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface EventWithRules {
   id: number,
   name: string,
@@ -31,6 +41,7 @@ export interface EventWithRules {
   date: string,
   location: string,
   status: 0 | 1,
+  participants: Participant[];
   checkin_rules: CheckinRule[];
 }
 
@@ -43,18 +54,18 @@ export interface RuleForm {
 }
 
 export interface CreateRuleFormProps {
-    eventId: string;
-    eventMinutesOfDay: number;
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
+  eventId: string;
+  eventMinutesOfDay: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 export interface EditRuleFormProps {
-    eventId: string;
-    eventMinutesOfDay: number;
-    rule: CheckinRule | null;
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
+  eventId: string;
+  eventMinutesOfDay: number;
+  rule: CheckinRule | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 export interface RuleFormItem extends RuleForm {

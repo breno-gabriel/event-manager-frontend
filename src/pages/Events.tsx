@@ -105,6 +105,7 @@ export default function Events() {
                                 event={event}
                                 onEdit={() => navigate(`/eventos/${event.id}/editar`)}
                                 onRules={() => navigate(`/eventos/${event.id}/regras`)}
+                                onDetails={() => navigate(`/eventos/${event.id}`)}
                                 onDelete={() => setEventToDelete(event)}
                             />
                         ))}
@@ -116,6 +117,7 @@ export default function Events() {
                         events={events}
                         onRules={(event) => navigate(`/eventos/${event.id}/regras`)}
                         onEdit={(event) => navigate(`/eventos/${event.id}/editar`)}
+                        onDetails={(event) => navigate(`/eventos/${event.id}`)}
                         onDelete={(event) => setEventToDelete(event)}
                     />
                 </>
