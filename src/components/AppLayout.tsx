@@ -2,6 +2,8 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { CalendarDays, ChartNoAxesCombined, LogOut, Menu, Users, X } from 'lucide-react';
 import { useState } from 'react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 
 const navItems = [
@@ -18,7 +20,7 @@ export default function AppLayout() {
     <div className="flex flex-col min-h-screen">
 
       <header className="sticky top-0 z-50 bg-sidebar text-sidebar-foreground border-b border-sidebar-border">
-        <div className="flex h-14 items-center px-4 lg:px-8">
+        <div className="flex h-16 items-center px-6 lg:px-10">
 
           <div className="flex items-center gap-2 mr-6">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-bold">
@@ -49,14 +51,36 @@ export default function AppLayout() {
             ))}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-3 ml-6">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-sidebar-primary">
-              {user?.name?.charAt(0) || 'U'}
-            </div>
-            <span className="text-sm font-medium text-sidebar-accent-foreground truncate max-w-30">{user?.name}</span>
-            <button onClick={logout} className="text-sidebar-muted hover:text-destructive transition-colors" title="Sair">
-              <LogOut className="h-4 w-4" />
-            </button>
+          <div className="hidden lg:flex items-center ml-6">
+            <Popover>
+              <PopoverTrigger asChild>
+                <button className="flex h-9 w-9 items-center justify-center rounded-full bg-sidebar-accent text-sm font-semibold text-sidebar-primary hover:ring-2 hover:ring-primary/50 transition-all cursor-pointer">
+                  {user?.name?.charAt(0).toUpperCase() || 'U'}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-72 p-0">
+                <div className="flex items-center gap-3 p-4">
+                  <Avatar className="h-10 w-10 shrink-0">
+                    <AvatarFallback className="bg-primary text-primary-foreground text-sm font-semibold">
+                      {user?.name?.charAt(0).toUpperCase() || 'U'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium leading-tight truncate">{user?.name}</p>
+                    <p className="text-xs text-muted-foreground leading-tight truncate mt-0.5">{user?.email}</p>
+                  </div>
+                </div>
+                <div className="border-t px-2 py-2">
+                  <button
+                    onClick={logout}
+                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sair
+                  </button>
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
 
