@@ -1,6 +1,7 @@
 import EventCard from '@/components/EventCard';
 import EventTable from '@/components/EventTable';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
     Dialog,
     DialogContent,
@@ -9,12 +10,19 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import type { Event } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LayoutGrid, List, Plus, CalendarClock } from 'lucide-react';
-import { useState } from 'react';
+import { LayoutGrid, List, Plus, CalendarClock, Search, X, SlidersHorizontal } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -25,18 +33,53 @@ export default function Events() {
     const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
     const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
 
+    const [search, setSearch] = useState('');
+    const [statusFilter, setStatusFilter] = useState<'all' | '0' | '1'>('all');
+    const [locationFilter, setLocationFilter] = useState('');
+    const [dateFrom, setDateFrom] = useState('');
+    const [dateTo, setDateTo] = useState('');
+    const [showFilters, setShowFilters] = useState(false);
+
     const {
         data: events = [],
         isLoading,
         isError,
     } = useQuery({
-        queryKey: ['events', token],
+        queryKey: ['events', token, search, statusFilter, locationFilter, dateFrom, dateTo],
         queryFn: async () => {
-            const response = await api.get<Event[]>('/events');
+            const params: Record<string, string> = {};
+            if (search) params.name = search;
+            if (statusFilter !== 'all') params.status = statusFilter;
+            if (locationFilter) params.location = locationFilter;
+            if (dateFrom) params.date_from = dateFrom;
+            if (dateTo) params.date_to = dateTo;
 
+            const response = await api.get<Event[]>('/events', { params });
             return response.data;
         },
     });
+
+    const hasActiveFilters = search || statusFilter !== 'all' || locationFilter || dateFrom || dateTo;
+
+    const clearFilters = () => {
+        setSearch('');
+        setStatusFilter('all');
+        setLocationFilter('');
+        setDateFrom('');
+        setDateTo('');
+    };
+
+    const filteredEvents = useMemo(() => {
+        return events.filter(event => {
+            const matchesSearch = !search || event.name.toLowerCase().includes(search.toLowerCase());
+            const matchesStatus = statusFilter === 'all' || event.status === Number(statusFilter);
+            const matchesLocation = !locationFilter || event.location.toLowerCase().includes(locationFilter.toLowerCase());
+            const eventDate = new Date(event.date);
+            const matchesFrom = !dateFrom || eventDate >= new Date(dateFrom);
+            const matchesTo = !dateTo || eventDate <= new Date(dateTo + 'T23:59:59');
+            return matchesSearch && matchesStatus && matchesLocation && matchesFrom && matchesTo;
+        });
+    }, [events, search, statusFilter, locationFilter, dateFrom, dateTo]);
 
     const { mutate: deleteEvent, isPending: isDeleting } = useMutation({
         mutationFn: async (eventId: string) => {
@@ -69,8 +112,31 @@ export default function Events() {
 
             <div className="space-y-3">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div className="relative flex-1">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            placeholder="Buscar por nome..."
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                            className="pl-9"
+                        />
+                    </div>
+                    <Button
+                        variant={showFilters ? 'default' : 'outline'}
+                        size="sm"
+                        className="gap-1.5 shrink-0"
+                        onClick={() => setShowFilters(prev => !prev)}
+                    >
+                        <SlidersHorizontal className="h-4 w-4" />
+                        Filtros
+                        {hasActiveFilters && (
+                            <span className="ml-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary-foreground text-primary text-[10px] font-bold">
+                                !
+                            </span>
+                        )}
+                    </Button>
                     <div className="flex gap-1 border rounded-md p-0.5">
-                        <Button variant={viewMode === 'cards' ? 'default' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => setViewMode('cards')}>
+                    <Button variant={viewMode === 'cards' ? 'default' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => setViewMode('cards')}>
                             <LayoutGrid className="h-4 w-4" />
                         </Button>
                         <Button variant={viewMode === 'table' ? 'default' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => setViewMode('table')}>
@@ -79,6 +145,44 @@ export default function Events() {
                     </div>
                 </div>
 
+                {showFilters && (
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                        <div className="flex-1">
+                            <label className="text-xs font-medium text-muted-foreground mb-1 block">Status</label>
+                            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as 'all' | '0' | '1')}>
+                                <SelectTrigger className="w-full">
+                                    <SelectValue placeholder="Todos" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">Todos</SelectItem>
+                                    <SelectItem value="0">Ativo</SelectItem>
+                                    <SelectItem value="1">Encerrado</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="flex-1">
+                            <label className="text-xs font-medium text-muted-foreground mb-1 block">Local</label>
+                            <Input
+                                placeholder="Filtrar por local..."
+                                value={locationFilter}
+                                onChange={e => setLocationFilter(e.target.value)}
+                            />
+                        </div>
+                        <div className="flex-1">
+                            <label className="text-xs font-medium text-muted-foreground mb-1 block">Período de</label>
+                            <Input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
+                        </div>
+                        <div className="flex-1">
+                            <label className="text-xs font-medium text-muted-foreground mb-1 block">Período até</label>
+                            <Input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} />
+                        </div>
+                        {hasActiveFilters && (
+                            <Button variant="ghost" size="sm" className="gap-1.5 shrink-0" onClick={clearFilters}>
+                                <X className="h-3.5 w-3.5" /> Limpar
+                            </Button>
+                        )}
+                    </div>
+                )}
             </div>
 
             {isLoading ? (
@@ -96,10 +200,18 @@ export default function Events() {
                     <CalendarClock className="h-28 w-28" />
                     <p className="mt-3 text-2xl">Nenhum evento encontrado.</p>
                 </div>
+            ) : filteredEvents.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+                    <Search className="h-16 w-16" />
+                    <p className="mt-3 text-lg">Nenhum evento corresponde aos filtros aplicados.</p>
+                    <Button variant="outline" className="mt-4 gap-1.5" onClick={clearFilters}>
+                        <X className="h-3.5 w-3.5" /> Limpar filtros
+                    </Button>
+                </div>
             ) : viewMode === 'cards' ? (
                 <>
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {events.map(event => (
+                        {filteredEvents.map(event => (
                             <EventCard
                                 key={event.id}
                                 event={event}
@@ -114,7 +226,7 @@ export default function Events() {
             ) : (
                 <>
                     <EventTable
-                        events={events}
+                        events={filteredEvents}
                         onRules={(event) => navigate(`/eventos/${event.id}/regras`)}
                         onEdit={(event) => navigate(`/eventos/${event.id}/editar`)}
                         onDetails={(event) => navigate(`/eventos/${event.id}`)}

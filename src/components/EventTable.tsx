@@ -4,15 +4,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { Event } from '@/types';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Eye, Pencil, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Settings, Trash2 } from 'lucide-react';
 
 interface EventTableProps {
     events: Event[];
     onEdit?: (event: Event) => void;
     onDelete?: (event: Event) => void;
+    onRules?: (event: Event) => void;
+    onDetails?: (event: Event) => void;
 }
 
-export default function EventTable({ events, onEdit, onDelete }: EventTableProps) {
+export default function EventTable({ events, onEdit, onDelete, onRules, onDetails }: EventTableProps) {
     return (
         <div className="rounded-xl border bg-card">
             <Table>
@@ -38,7 +40,8 @@ export default function EventTable({ events, onEdit, onDelete }: EventTableProps
                             </TableCell>
                             <TableCell className="text-right">
                                 <div className="flex gap-1 justify-end">
-                                    <Button variant="ghost" size="icon" className="h-8 w-8"><Eye className="h-4 w-4" /></Button>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onDetails?.(event)}><Eye className="h-4 w-4" /></Button>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onRules?.(event)}><Settings className="h-4 w-4" /></Button>
                                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onEdit?.(event)}><Pencil className="h-4 w-4" /></Button>
                                     <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => onDelete?.(event)}><Trash2 className="h-4 w-4" /></Button>
                                 </div>
