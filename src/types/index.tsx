@@ -32,6 +32,14 @@ export interface Participant {
   event_id: number;
   created_at: string;
   updated_at: string;
+  event: {
+    id: number;
+    name: string;
+    description: string;
+    date: string;
+    location: string;
+    status: 0 | 1;
+  };
 }
 
 export interface EventWithRules {
@@ -89,4 +97,23 @@ export interface NewEventFormData {
   status: Event['status'];
   description: string;
   rules: RuleForm[];
+}
+
+export interface CreateParticipantFormProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  events: Event[];
+}
+
+export interface EditParticipantFormProps {
+  participant: Participant | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  events: Event[];
+}
+
+export default interface ParticipantFormData {
+    name: string;
+    email: string;
+    event_id: string;
 }

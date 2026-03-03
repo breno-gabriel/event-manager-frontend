@@ -10,6 +10,7 @@ import NewEvent from "./pages/NewEvents";
 import EditEvent from "./pages/EditEvent";
 import CheckinRules from "./pages/CheckInRules";
 import EventDetails from "./pages/EventDetails";
+import Participants from "./pages/Participants";
 
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => (
               <Route path="/eventos/:id" element={<EventDetails />} />
               <Route path="/eventos/:id/editar" element={<EditEvent />} />
               <Route path="/eventos/:id/regras" element={<CheckinRules />} />
+              <Route path="/participantes" element={<Participants />} />
             </Route>
           </Routes>
         </BrowserRouter>
