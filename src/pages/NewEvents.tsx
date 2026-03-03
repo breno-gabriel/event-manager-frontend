@@ -11,7 +11,7 @@ import { Plus, ArrowLeft, FileText, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { AxiosError } from 'axios';
 import { api } from '@/lib/api';
-import type { Event, RuleForm } from '@/types';
+import type { NewEventFormData, RuleForm } from '@/types';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 
 const createEmptyRule = (): RuleForm => ({
@@ -20,15 +20,6 @@ const createEmptyRule = (): RuleForm => ({
     endTime: '09:30',
     required: true,
 });
-
-interface NewEventFormData {
-    name: string;
-    date: string;
-    location: string;
-    status: Event['status'];
-    description: string;
-    rules: RuleForm[];
-}
 
 const toMinutesOfDay = (time: string) => {
     const [hours, minutes] = time.split(':').map(Number);
@@ -65,6 +56,7 @@ const getErrorMessage = (error: unknown) => {
 };
 
 export default function NewEvent() {
+
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 

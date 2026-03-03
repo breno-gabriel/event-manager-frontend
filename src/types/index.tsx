@@ -123,3 +123,12 @@ export interface PaginationNavProps {
     totalPages: number;
     onPageChange: (page: number) => void;
 }
+
+export interface NewEventFormData {
+    name: string;
+    date: string;
+    location: string;
+    status: Event['status'];
+    description: string;
+    rules: RuleForm[];
+}
