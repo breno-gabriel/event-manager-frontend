@@ -12,6 +12,7 @@ import EditEvent from "./pages/EditEvent";
 import CheckinRules from "./pages/CheckInRules";
 import EventDetails from "./pages/EventDetails";
 import Participants from "./pages/Participants";
+import NotFound from "./pages/NotFound";
 
 
 const queryClient = new QueryClient();
@@ -34,6 +35,8 @@ const App = () => (
               <Route path="/eventos/:id/regras" element={<CheckinRules />} />
               <Route path="/participantes" element={<Participants />} />
             </Route>
+
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
