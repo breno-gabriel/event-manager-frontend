@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Pencil, Trash2, CheckCircle, Users, Search, ArrowRightLeft } from 'lucide-react';
+import { Plus, Pencil, Trash2, CheckCircle, Users, Search, ArrowRightLeft, X, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -111,11 +111,20 @@ export default function Participants() {
         transferToEvent({ id: transferParticipant.id, event_id: Number(transferEventId) });
     };
 
+    const hasActiveFilters = debouncedSearch || eventFilter !== 'all' || checkinFilter !== 'all';
+
+    const clearFilters = () => {
+        setSearch('');
+        setEventFilter('all');
+        setCheckinFilter('all');
+    };
+
     if (isLoading) {
         return (
-            <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                <Users className="h-28 w-28" />
-                <p className="mt-3 text-2xl">Carregando participantes...</p>
+            <div className="flex flex-col items-center justify-center py-32 text-muted-foreground">
+                <Loader2 className="h-12 w-12 animate-spin" />
+                <p className="mt-4 text-lg font-medium">Buscando participantes...</p>
+                <p className="mt-1 text-sm">Aguarde enquanto carregamos os dados</p>
             </div>
         );
     }
@@ -166,8 +175,15 @@ export default function Participants() {
             </div>
 
             {participants.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                    <p className="text-sm">Nenhum participante encontrado.</p>
+                <div className="flex flex-col items-center justify-center py-32 text-muted-foreground">
+                    <Users className="h-16 w-16" />
+                    <p className="mt-4 text-lg font-medium">Nenhum participante encontrado</p>
+                    <p className="mt-1 text-sm">Tente ajustar os filtros ou cadastre um novo participante</p>
+                    {hasActiveFilters && (
+                        <Button variant="outline" className="mt-4 gap-1.5" onClick={clearFilters}>
+                            <X className="h-3.5 w-3.5" /> Limpar filtros
+                        </Button>
+                    )}
                 </div>
             ) : (
                 <div className="glass-card rounded-xl overflow-hidden">

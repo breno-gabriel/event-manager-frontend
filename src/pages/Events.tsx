@@ -22,7 +22,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import type { Event } from '@/interfaces';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LayoutGrid, List, Plus, CalendarClock, Search, X, SlidersHorizontal } from 'lucide-react';
+import { LayoutGrid, List, Plus, CalendarClock, Search, X, SlidersHorizontal, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -185,19 +185,22 @@ export default function Events() {
             </div>
 
             {isLoading ? (
-                <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                    <CalendarClock className="h-28 w-28" />
-                    <p className="mt-3 text-2xl">Carregando eventos...</p>
+                <div className="flex flex-col items-center justify-center py-32 text-muted-foreground">
+                    <Loader2 className="h-12 w-12 animate-spin" />
+                    <p className="mt-4 text-lg font-medium">Buscando eventos...</p>
+                    <p className="mt-1 text-sm">Aguarde enquanto carregamos os dados</p>
                 </div>
             ) : isError ? (
-                <div className="flex flex-col items-center justify-center py-16 text-destructive">
-                    <CalendarClock className="h-28 w-28" />
-                    <p className="mt-3 text-2xl">Erro ao buscar eventos da API.</p>
+                <div className="flex flex-col items-center justify-center py-32 text-destructive">
+                    <CalendarClock className="h-16 w-16" />
+                    <p className="mt-4 text-lg font-medium">Erro ao buscar eventos</p>
+                    <p className="mt-1 text-sm">Não foi possível conectar à API</p>
                 </div>
             ) : events.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                    <CalendarClock className="h-28 w-28" />
-                    <p className="mt-3 text-2xl">Nenhum evento encontrado.</p>
+                <div className="flex flex-col items-center justify-center py-32 text-muted-foreground">
+                    <CalendarClock className="h-16 w-16" />
+                    <p className="mt-4 text-lg font-medium">Nenhum evento encontrado</p>
+                    <p className="mt-1 text-sm">Tente ajustar os filtros ou crie um novo evento</p>
                     {hasActiveFilters && (
                         <Button variant="outline" className="mt-4 gap-1.5" onClick={clearFilters}>
                             <X className="h-3.5 w-3.5" /> Limpar filtros
