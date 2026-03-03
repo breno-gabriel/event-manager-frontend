@@ -77,13 +77,11 @@ export default function CheckinRules() {
         },
     });
 
-    // Validations
     const validationErrors = useMemo(() => {
         const errors: string[] = [];
         if (activeRules.length === 0 && eventRules.length > 0) {
             errors.push('Deve existir ao menos 1 regra ativa.');
         }
-        // Check time window conflicts between required rules
         for (let i = 0; i < requiredRules.length; i++) {
             for (let j = i + 1; j < requiredRules.length; j++) {
                 const a = requiredRules[i];
@@ -164,7 +162,6 @@ export default function CheckinRules() {
                 </Button>
             </div>
 
-            {/* Info about time windows */}
             <div className="flex items-start gap-3 rounded-lg bg-yellow-500/10 p-3 text-sm dark:text-blue-400">
                 <Info className="h-4 w-4 mt-0.5 shrink-0" />
                 <p>
@@ -173,7 +170,6 @@ export default function CheckinRules() {
                 </p>
             </div>
 
-            {/* Validation Alerts */}
             {validationErrors.length > 0 && (
                 <div className="space-y-2">
                     {validationErrors.map((err, i) => (

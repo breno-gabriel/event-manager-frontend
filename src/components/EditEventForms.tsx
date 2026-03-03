@@ -25,7 +25,7 @@ const minutesToTime = (minutes: number) => {
 export default function EditRuleForm({ eventId, eventMinutesOfDay, rule, open, onOpenChange }: EditRuleFormProps) {
     const queryClient = useQueryClient();
 
-    const { register, handleSubmit, reset, watch, setValue } = useForm<RuleForm>({
+    const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<RuleForm>({
         defaultValues: {
             name: '',
             startTime: '08:30',
@@ -75,10 +75,6 @@ export default function EditRuleForm({ eventId, eventMinutesOfDay, rule, open, o
     });
 
     const onSubmit = (data: RuleForm) => {
-        if (toMinutesOfDay(data.endTime) <= toMinutesOfDay(data.startTime)) {
-            toast.error('A janela final deve ser maior que a inicial.');
-            return;
-        }
         updateRule(data);
     };
 
@@ -91,16 +87,45 @@ export default function EditRuleForm({ eventId, eventMinutesOfDay, rule, open, o
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     <div className="space-y-2">
                         <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nome da Regra *</Label>
-                        <Input {...register('name', { required: 'Nome da regra é obrigatório.' })} placeholder="Ex: QR Code" />
+                        <Input
+                            {...register('name', {
+                                required: 'Nome da regra é obrigatório.',
+                                minLength: { value: 3, message: 'O nome deve ter pelo menos 3 caracteres.' },
+                            })}
+                            placeholder="Ex: QR Code"
+                            className={errors.name ? 'border-destructive' : ''}
+                        />
+                        {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Liberar</Label>
-                            <Input type="time" {...register('startTime')} />
+                            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Liberar *</Label>
+                            <Input
+                                type="time"
+                                {...register('startTime', {
+                                    required: 'Horário de início é obrigatório.',
+                                })}
+                                className={errors.startTime ? 'border-destructive' : ''}
+                            />
+                            {errors.startTime && <p className="text-xs text-destructive">{errors.startTime.message}</p>}
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Encerrar</Label>
-                            <Input type="time" {...register('endTime')} />
+                            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Encerrar *</Label>
+                            <Input
+                                type="time"
+                                {...register('endTime', {
+                                    required: 'Horário de encerramento é obrigatório.',
+                                    validate: (value) => {
+                                        const start = watch('startTime');
+                                        if (start && toMinutesOfDay(value) <= toMinutesOfDay(start)) {
+                                            return 'O horário final deve ser maior que o inicial.';
+                                        }
+                                        return true;
+                                    },
+                                })}
+                                className={errors.endTime ? 'border-destructive' : ''}
+                            />
+                            {errors.endTime && <p className="text-xs text-destructive">{errors.endTime.message}</p>}
                         </div>
                     </div>
                     <div className="flex items-center justify-between">
