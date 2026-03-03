@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { Event } from '@/types';
+import type { Event } from '@/interfaces';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Eye, Pencil, Settings, Trash2 } from 'lucide-react';

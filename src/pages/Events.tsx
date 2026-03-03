@@ -20,7 +20,7 @@ import {
 import PaginationNav from '@/components/PaginationNav';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
-import type { Event } from '@/types';
+import type { Event } from '@/interfaces';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LayoutGrid, List, Plus, CalendarClock, Search, X, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';

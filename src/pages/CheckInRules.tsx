@@ -8,7 +8,7 @@ import { Plus, Pencil, Trash2, AlertTriangle, ShieldCheck, ArrowLeft, CalendarCl
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type CheckinRule, type EventWithRules } from '@/types';
+import { type CheckinRule, type EventWithRules } from '@/interfaces';
 import CreateRuleForm from '@/components/forms/checkin-rules/CreateRuleForms';
 import EditRuleForm from '@/components/forms/checkin-rules/EditRuleForms';
 

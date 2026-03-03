@@ -11,7 +11,7 @@ import { Plus, ArrowLeft, FileText, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { AxiosError } from 'axios';
 import { api } from '@/lib/api';
-import type { NewEventFormData, RuleForm } from '@/types';
+import type { NewEventFormData, RuleForm } from '@/interfaces';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 
 const createEmptyRule = (): RuleForm => ({

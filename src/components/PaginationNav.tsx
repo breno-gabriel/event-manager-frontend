@@ -7,7 +7,7 @@ import {
     PaginationPrevious,
     PaginationEllipsis,
 } from '@/components/ui/pagination';
-import type { PaginationNavProps } from '@/types';
+import type { PaginationNavProps } from '@/interfaces';
 
 
 function getPageItems(page: number, totalPages: number): (number | 'ellipsis')[] {

@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { CreateRuleFormProps, RuleForm } from '@/types';
+import type { CreateRuleFormProps, RuleForm } from '@/interfaces';
 
 
 const toMinutesOfDay = (time: string) => {

@@ -8,8 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { EditParticipantFormProps } from '@/types';
-import type ParticipantFormData from '@/types';
+import type { EditParticipantFormProps } from '@/interfaces';
+import type ParticipantFormData from '@/interfaces';
 
 
 export default function EditParticipantForm({ participant, open, onOpenChange, events }: EditParticipantFormProps) {

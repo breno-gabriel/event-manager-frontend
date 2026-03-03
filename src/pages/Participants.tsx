@@ -5,7 +5,7 @@ import { Plus, Pencil, Trash2, CheckCircle, Users, Search, ArrowRightLeft } from
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Event, Participant } from '@/types';
+import type { Event, Participant } from '@/interfaces';
 import CreateParticipantForm from '@/components/forms/participants/CreateParticipantForm';
 import EditParticipantForm from '@/components/forms/participants/EditParticipantForm';
 import { Input } from '@/components/ui/input';

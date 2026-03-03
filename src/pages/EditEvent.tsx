@@ -12,7 +12,7 @@ import { Plus, ArrowLeft, FileText, CheckCircle, CalendarClock } from 'lucide-re
 import { toast } from 'sonner';
 import { AxiosError } from 'axios';
 import { api } from '@/lib/api';
-import type { Event, RuleForm, NewEventFormData } from '@/types';
+import type { Event, RuleForm, NewEventFormData } from '@/interfaces';
 import { useFieldArray, useForm } from 'react-hook-form';
 
 const createEmptyRule = (): RuleForm => ({

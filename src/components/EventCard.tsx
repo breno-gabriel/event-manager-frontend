@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import type { Event } from '@/types';
+import type { Event } from '@/interfaces';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { CalendarDays, MapPin, Pencil, Settings, Trash2 } from 'lucide-react';
