@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import type { User } from '@/interfaces';
+import { loginRequest } from '@/services/authService';
 
 interface AuthContextType {
     user: User | null;
@@ -34,26 +35,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     const login = useCallback(async (email: string, password: string) => {
-        const response = await fetch('http://localhost:3000/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email, password }),
-        });
-
-        const data = await response.json().catch(() => null);
-
-        if (!response.ok) {
-            const message = data?.message || 'Falha ao realizar login';
-            throw new Error(message);
+        if (!email || !password) {
+            throw new Error('Preencha o e-mail e a senha para continuar.');
         }
+
+        const data = await loginRequest(email, password);
 
         const receivedToken = data?.token || data?.accessToken || data?.access_token;
         const receivedUser = data?.user;
 
         if (!receivedToken) {
-            throw new Error('Resposta de login inválida: token não encontrado');
+            throw new Error('Não foi possível autenticar. Tente novamente mais tarde.');
+        }
+
+        if (!receivedUser) {
+            throw new Error('Dados do usuário não encontrados na resposta do servidor.');
         }
 
         const parsedUser: User = {

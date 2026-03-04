@@ -20,15 +20,15 @@ export default function LoginForm() {
         onSuccess: () => {
             navigate('/dashboard');
         },
-        onError: (err) => {
-            setError(err instanceof Error ? err.message : 'Erro ao entrar');
+        onError: () => {
+            setError('Usuário ou senha inválidos');
         },
     });
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
-        await loginMutation.mutateAsync({ email, password });
+        loginMutation.mutate({ email, password });
     };
 
     return (
