@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { toast } from 'sonner';
 import { patchEventRules } from '@/services/eventService';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { EditRuleFormProps, RuleForm } from '@/types';
+import type { EditRuleFormProps, RuleForm } from '@/interfaces';
 
 const toMinutesOfDay = (time: string) => {
     const [hours, minutes] = time.split(':').map(Number);

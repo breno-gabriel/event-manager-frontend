@@ -1,27 +1,11 @@
 import { api } from "@/lib/api";
-import type { Event } from "@/interfaces";
-
-export interface EventsListParams {
-  name?: string;
-  status?: string;
-  location?: string;
-  date_from?: string;
-  date_to?: string;
-  page?: number;
-  per_page?: number;
-}
-
-export interface PaginatedMeta {
-  current_page: number;
-  total_pages: number;
-  total_count: number;
-  per_page: number;
-}
-
-export interface EventsListResponse {
-  events: Event[];
-  meta: PaginatedMeta;
-}
+import type {
+  Event,
+  EventsListResponse,
+  EventsListParams,
+  EventPayload,
+  CheckinRuleAttribute,
+} from "@/interfaces";
 
 export async function fetchEvents(
   params: EventsListParams = {},
@@ -47,24 +31,6 @@ export async function fetchEvent(id: string): Promise<Event> {
   return response.data;
 }
 
-export interface EventPayload {
-  event: {
-    name: string;
-    description: string;
-    date: string;
-    location: string;
-    status: Event["status"];
-    checkin_rules_attributes?: {
-      id?: string;
-      name: string;
-      is_mandatory: boolean;
-      is_active: boolean;
-      start_minutes: number;
-      end_minutes: number;
-    }[];
-  };
-}
-
 export async function createEvent(payload: EventPayload): Promise<void> {
   await api.post("/events", payload);
 }
@@ -78,16 +44,6 @@ export async function updateEvent(
 
 export async function deleteEvent(id: string): Promise<void> {
   await api.delete(`/events/${id}`);
-}
-
-export interface CheckinRuleAttribute {
-  id?: string;
-  name?: string;
-  is_mandatory?: boolean;
-  is_active?: boolean;
-  start_minutes?: number;
-  end_minutes?: number;
-  _destroy?: boolean;
 }
 
 export async function patchEventRules(

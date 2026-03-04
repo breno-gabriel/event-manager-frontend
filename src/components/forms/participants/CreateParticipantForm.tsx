@@ -8,8 +8,7 @@ import { Controller } from 'react-hook-form';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { CreateParticipantFormProps } from '@/interfaces';
-import type ParticipantFormData from '@/interfaces';
+import type { CreateParticipantFormProps, ParticipantFormData } from '@/interfaces';
 
 export default function CreateParticipantForm({ open, onOpenChange, events }: CreateParticipantFormProps) {
     const queryClient = useQueryClient();
