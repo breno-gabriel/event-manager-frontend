@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
+import { patchEventRules } from '@/services/eventService';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CreateRuleFormProps, RuleForm } from '@/interfaces';
 
@@ -30,19 +30,14 @@ export default function CreateRuleForm({ eventId, eventMinutesOfDay, open, onOpe
     });
 
     const { mutate: createRule, isPending } = useMutation({
-        mutationFn: async (data: RuleForm) => {
-            await api.patch(`/events/${eventId}`, {
-                event: {
-                    checkin_rules_attributes: [{
-                        name: data.name,
-                        is_mandatory: data.required,
-                        is_active: true,
-                        start_minutes: toMinutesOfDay(data.startTime) - eventMinutesOfDay,
-                        end_minutes: toMinutesOfDay(data.endTime) - eventMinutesOfDay,
-                    }],
-                },
-            });
-        },
+        mutationFn: (data: RuleForm) =>
+            patchEventRules(eventId, [{
+                name: data.name,
+                is_mandatory: data.required,
+                is_active: true,
+                start_minutes: toMinutesOfDay(data.startTime) - eventMinutesOfDay,
+                end_minutes: toMinutesOfDay(data.endTime) - eventMinutesOfDay,
+            }]),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['event-rules', eventId] });
             toast.success('Regra criada!');
