@@ -1,7 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '@/lib/api';
-import { type EventWithRules } from '@/interfaces';
+import { fetchEvent } from '@/services/eventService';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,10 +16,7 @@ export default function EventDetails() {
 
     const { data: event, isLoading, isError } = useQuery({
         queryKey: ['event-details', id],
-        queryFn: async () => {
-            const response = await api.get<EventWithRules>(`/events/${id}`);
-            return response.data;
-        },
+        queryFn: () => fetchEvent(id!),
     });
 
     if (isLoading) {

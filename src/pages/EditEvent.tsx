@@ -12,7 +12,7 @@ import { Plus, FileText, CheckCircle, CalendarClock } from 'lucide-react';
 import BackButton from '@/components/BackButton';
 import { toast } from 'sonner';
 import { AxiosError } from 'axios';
-import { api } from '@/lib/api';
+import { fetchEvent, updateEvent as updateEventApi } from '@/services/eventService';
 import type { Event, RuleForm, NewEventFormData } from '@/interfaces';
 import { useFieldArray, useForm } from 'react-hook-form';
 
@@ -102,20 +102,16 @@ export default function EditEvent() {
     const { data: eventData, isLoading, isError } = useQuery({
         queryKey: ['event', id],
         enabled: !!id,
-        queryFn: async () => {
-            const response = await api.get(`/events/${id}`);
-            return response.data;
-        },
+        queryFn: () => fetchEvent(id!),
     });
 
     useEffect(() => {
         if (!eventData) return;
 
-        const eventPayload = eventData?.event ?? eventData;
-        const eventDate = eventPayload?.date ? new Date(eventPayload.date) : new Date();
+        const eventDate = eventData.date ? new Date(eventData.date) : new Date();
         const eventMinutesOfDay = (eventDate.getHours() * 60) + eventDate.getMinutes();
 
-        const rawRules = eventPayload?.checkin_rules ?? eventPayload?.checkin_rules_attributes ?? [];
+        const rawRules = eventData.checkin_rules ?? [];
 
         const mappedRules: RuleForm[] = Array.isArray(rawRules)
             ? rawRules.map((rule: any) => ({
@@ -127,11 +123,11 @@ export default function EditEvent() {
             : [];
 
         reset({
-            name: String(eventPayload?.name ?? ''),
-            date: eventPayload?.date ? new Date(eventPayload.date).toISOString().slice(0, 16) : '',
-            location: String(eventPayload?.location ?? ''),
-            status: normalizeStatus(eventPayload?.status),
-            description: String(eventPayload?.description ?? ''),
+            name: eventData.name ?? '',
+            date: eventData.date ? new Date(eventData.date).toISOString().slice(0, 16) : '',
+            location: eventData.location ?? '',
+            status: normalizeStatus(eventData.status),
+            description: eventData.description ?? '',
             rules: mappedRules,
         });
     }, [eventData, reset]);
@@ -149,7 +145,7 @@ export default function EditEvent() {
             const eventDate = new Date(formData.date);
             const eventMinutesOfDay = (eventDate.getHours() * 60) + eventDate.getMinutes();
 
-            const payload = {
+            await updateEventApi(id!, {
                 event: {
                     name: formData.name.trim(),
                     description: formData.description.trim(),
@@ -166,9 +162,7 @@ export default function EditEvent() {
                             end_minutes: toMinutesOfDay(rule.endTime) - eventMinutesOfDay,
                         })),
                 },
-            };
-
-            await api.put(`/events/${id}`, payload);
+            });
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['events'] });

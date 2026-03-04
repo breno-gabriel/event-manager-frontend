@@ -11,7 +11,7 @@ import { Plus, FileText, CheckCircle } from 'lucide-react';
 import BackButton from '@/components/BackButton';
 import { toast } from 'sonner';
 import { AxiosError } from 'axios';
-import { api } from '@/lib/api';
+import { createEvent as createEventApi } from '@/services/eventService';
 import type { NewEventFormData, RuleForm } from '@/interfaces';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 
@@ -94,7 +94,7 @@ export default function NewEvent() {
             const eventDate = new Date(formData.date);
             const eventMinutesOfDay = (eventDate.getHours() * 60) + eventDate.getMinutes();
 
-            const payload = {
+            await createEventApi({
                 event: {
                     name: formData.name.trim(),
                     description: formData.description.trim(),
@@ -111,9 +111,7 @@ export default function NewEvent() {
                             end_minutes: toMinutesOfDay(rule.endTime) - eventMinutesOfDay,
                         })),
                 },
-            };
-
-            await api.post('/events', payload);
+            });
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['events'] });

@@ -13,6 +13,8 @@ export interface Event {
   location: string;
   status: 0 | 1;
   description?: string;
+  participants: Participant[];
+  checkin_rules: CheckinRule[];
 }
 
 export interface CheckinRule {
@@ -42,16 +44,6 @@ export interface Participant {
   };
 }
 
-export interface EventWithRules {
-  id: number,
-  name: string,
-  description: string,
-  date: string,
-  location: string,
-  status: 0 | 1,
-  participants: Participant[];
-  checkin_rules: CheckinRule[];
-}
 
 
 export interface RuleForm {

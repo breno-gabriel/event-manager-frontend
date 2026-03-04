@@ -7,9 +7,9 @@ import { Switch } from '@/components/ui/switch';
 import { Plus, Pencil, Trash2, AlertTriangle, ShieldCheck, CalendarClock, Info } from 'lucide-react';
 import BackButton from '@/components/BackButton';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
+import { fetchEvent, patchEventRules } from '@/services/eventService';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type CheckinRule, type EventWithRules } from '@/interfaces';
+import { type CheckinRule } from '@/interfaces';
 import CreateRuleForm from '@/components/forms/checkin-rules/CreateRuleForms';
 import EditRuleForm from '@/components/forms/checkin-rules/EditRuleForms';
 
@@ -24,10 +24,7 @@ export default function CheckinRules() {
 
     const { data: eventData, isLoading, isError } = useQuery({
         queryKey: ['event-rules', id],
-        queryFn: async () => {
-            const response = await api.get<EventWithRules>(`/events/${id}`);
-            return response.data;
-        },
+        queryFn: () => fetchEvent(id!),
     });
 
     const eventRules = eventData?.checkin_rules ?? [];
@@ -38,16 +35,8 @@ export default function CheckinRules() {
     const requiredRules = eventRules.filter(r => r.is_mandatory && r.is_active);
 
     const { mutate: toggleActive } = useMutation({
-        mutationFn: async (payload: { ruleId: string; active: boolean }) => {
-            await api.patch(`/events/${id}`, {
-                event: {
-                    checkin_rules_attributes: [{
-                        id: payload?.ruleId,
-                        is_active: payload.active,
-                    }],
-                },
-            });
-        },
+        mutationFn: (payload: { ruleId: string; active: boolean }) =>
+            patchEventRules(id!, [{ id: payload.ruleId, is_active: payload.active }]),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['event-rules', id] });
             toast.success('Regra atualizada!');
@@ -58,16 +47,8 @@ export default function CheckinRules() {
     });
 
     const { mutate: deleteRule } = useMutation({
-        mutationFn: async (ruleId: string) => {
-            await api.patch(`/events/${id}`, {
-                event: {
-                    checkin_rules_attributes: [{
-                        id: ruleId,
-                        _destroy: true,
-                    }],
-                },
-            });
-        },
+        mutationFn: (ruleId: string) =>
+            patchEventRules(id!, [{ id: ruleId, _destroy: true }]),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['event-rules', id] });
             toast.success('Regra removida.');

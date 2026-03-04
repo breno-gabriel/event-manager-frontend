@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/select';
 import PaginationNav from '@/components/PaginationNav';
 import { useAuth } from '@/contexts/AuthContext';
-import { api } from '@/lib/api';
+import { fetchEvents, deleteEvent as deleteEventApi } from '@/services/eventService';
 import type { Event } from '@/interfaces';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LayoutGrid, List, Plus, CalendarClock, Search, X, SlidersHorizontal, Loader2 } from 'lucide-react';
@@ -46,19 +46,18 @@ export default function Events() {
     const { data, isLoading, isError } = useQuery({
         queryKey: ['events', token, search, statusFilter, locationFilter, dateFrom, dateTo, page],
         queryFn: async () => {
-            const params: Record<string, string> = {};
-            if (search) params.name = search;
-            if (statusFilter !== 'all') params.status = statusFilter;
-            if (locationFilter) params.location = locationFilter;
-            if (dateFrom) params.date_from = dateFrom;
-            if (dateTo) params.date_to = dateTo;
-            params.page = String(page);
-            params.per_page = String(perPage);
-
-            const response = await api.get<{ events: Event[]; meta: { current_page: number; total_pages: number; total_count: number; per_page: number } }>('/events', { params });
+            const response = await fetchEvents({
+                name: search || undefined,
+                status: statusFilter !== 'all' ? statusFilter : undefined,
+                location: locationFilter || undefined,
+                date_from: dateFrom || undefined,
+                date_to: dateTo || undefined,
+                page,
+                per_page: perPage,
+            });
             return {
-                events: response.data.events,
-                totalPages: response.data.meta.total_pages,
+                events: response.events,
+                totalPages: response.meta.total_pages,
             };
         },
     });
@@ -81,9 +80,7 @@ export default function Events() {
     };
 
     const { mutate: deleteEvent, isPending: isDeleting } = useMutation({
-        mutationFn: async (eventId: string) => {
-            await api.delete(`/events/${eventId}`);
-        },
+        mutationFn: (eventId: string) => deleteEventApi(eventId),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['events'] });
             toast.success('Evento excluído com sucesso!');
