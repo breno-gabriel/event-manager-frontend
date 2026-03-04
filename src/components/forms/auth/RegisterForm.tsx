@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, Eye, EyeOff, CalendarDays } from 'lucide-react';
 import { toast } from 'sonner';
+import { signupRequest } from '@/services/authService';
 
 export default function RegisterForm() {
     const navigate = useNavigate();
@@ -35,33 +36,21 @@ export default function RegisterForm() {
 
         setLoading(true);
         try {
-            const response = await fetch('http://localhost:3000/signup', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    user: {
-                        name,
-                        email,
-                        password,
-                        password_confirmation: confirmPassword,
-                    },
-                }),
+            await signupRequest({
+                user: {
+                    name,
+                    email,
+                    password,
+                    password_confirmation: confirmPassword,
+                },
             });
-
-            const data = await response.json().catch(() => null);
-
-            if (!response.ok) {
-                const message = data?.message || 'Falha ao criar conta.';
-                setError(message);
-                return;
-            }
 
             toast.success('Conta criada com sucesso!', {
                 description: 'Você já pode fazer login com suas credenciais.',
             });
             navigate('/login');
-        } catch {
-            setError('Erro de conexão com o servidor.');
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Erro de conexão com o servidor.');
         } finally {
             setLoading(false);
         }
