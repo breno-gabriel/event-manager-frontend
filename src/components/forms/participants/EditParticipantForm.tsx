@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
+import { updateParticipant as updateParticipantApi } from '@/services/participantService';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { EditParticipantFormProps, ParticipantFormData } from '@/interfaces';
 
@@ -30,7 +30,7 @@ export default function EditParticipantForm({ participant, open, onOpenChange, e
 
     const { mutate: updateParticipant } = useMutation({
         mutationFn: async (data: ParticipantFormData) => {
-            await api.put(`/participants/${participant!.id}`, {
+            await updateParticipantApi(participant!.id, {
                 participant: { name: data.name, email: data.email, event_id: Number(data.event_id) },
             });
         },

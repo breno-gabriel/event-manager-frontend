@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Controller } from 'react-hook-form';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
+import { createParticipant as createParticipantApi } from '@/services/participantService';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CreateParticipantFormProps, ParticipantFormData } from '@/interfaces';
 
@@ -19,7 +19,7 @@ export default function CreateParticipantForm({ open, onOpenChange, events }: Cr
 
     const { mutate: createParticipant } = useMutation({
         mutationFn: async (data: ParticipantFormData) => {
-            await api.post('/participants', {
+            await createParticipantApi({
                 participant: { name: data.name, email: data.email, event_id: Number(data.event_id) },
             });
         },
